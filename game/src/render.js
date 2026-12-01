@@ -357,6 +357,7 @@ function drawLedger(ctx, s) {
   let ry = y + 44;
   if (rows.length === 0) {
     text(ctx, '— no receipts yet —', x + 12, ry, FONT_LEDGER, COLORS.hudDim, 'left');
+    ry += 20;
   }
   for (const row of rows) {
     const label = row.text.length > 20 ? row.text.slice(0, 20) : row.text;
@@ -371,7 +372,7 @@ function drawLedger(ctx, s) {
   ctx.stroke();
   const acc = s.shots === 0 ? 100 : Math.round((s.hits / s.shots) * 100);
   text(ctx, `SHOTS ${s.shots} · HITS ${s.hits} · ACC ${acc}%`, x + 12, ry + 20, FONT_LEDGER, COLORS.hudDim, 'left');
-  text(ctx, `RECEIPTS ${s.receipts} — EVERY POINT RECEIPTED`, x + 12, ry + 40, FONT_LEDGER, COLORS.good, 'left');
+  text(ctx, `RECEIPTS ${s.receipts} — ALL RECEIPTED`, x + 12, ry + 40, FONT_LEDGER, COLORS.good, 'left');
 }
 
 /** Draw the whole frame for `state`. `aim` is the mouse position for the reticle. */
@@ -425,6 +426,30 @@ export function draw(ctx, world, aim, muted) {
   ctx.beginPath();
   ctx.ellipse(ISLAND.cx, ISLAND.cy - r.ry + 26, 90, 22, 0, 0, Math.PI * 2);
   ctx.fill();
+  // Foot-worn path from the lighthouse door to the south shore, and the island's rocks.
+  ctx.fillStyle = 'rgba(232, 196, 145, 0.8)';
+  for (let i = 0; i < 6; i += 1) {
+    ctx.beginPath();
+    ctx.ellipse(ISLAND.cx + Math.sin(i * 1.3) * 10, ISLAND.cy + (18 + i * 22) * (r.ry / ISLAND.ry), 16, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = COLORS.rock;
+  const rocks = [[-218, 62, 20], [238, -38, 16], [-138, -88, 13], [182, 92, 17], [-262, -18, 12]];
+  // Rocks ride the shrinking island: their offsets scale with the tide.
+  const sx = r.rx / ISLAND.rx;
+  const sy = r.ry / ISLAND.ry;
+  for (const [ox, oy, rr] of rocks) {
+    const rx0 = ISLAND.cx + ox * sx;
+    const ry0 = ISLAND.cy + oy * sy;
+    ctx.beginPath();
+    ctx.ellipse(rx0, ry0, rr, rr * 0.62, 0.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.18)';
+    ctx.beginPath();
+    ctx.ellipse(rx0 - rr * 0.25, ry0 - rr * 0.25, rr * 0.45, rr * 0.22, 0.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = COLORS.rock;
+  }
   // Foam ring where the water meets the sand.
   ctx.strokeStyle = `rgba(159, 216, 239, ${0.35 + 0.25 * Math.sin(time * 2.4)})`;
   ctx.lineWidth = 3;

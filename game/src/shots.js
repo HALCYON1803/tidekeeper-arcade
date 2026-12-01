@@ -100,8 +100,10 @@ function autopilotInput(state, risk) {
     : { x: 0, y: 0 };
   const target = pickTarget(state);
   const aim = target || { x: p.x, y: p.y - 100 };
-  // Fire only when the line is clean: no crate between Mara and the target.
-  let firing = target !== null && state.heat < 62 && state.overheat <= 0;
+  // Fire only on a clean line, one bolt in the air at a time, and only at close range:
+  // a second bolt chasing a wraith the first already killed is the classic combo-killer.
+  let firing = target !== null && state.bolts.length === 0 && state.heat < 62 && state.overheat <= 0
+    && Math.hypot(target.x - p.x, target.y - p.y) < 460;
   if (firing) {
     for (const c of state.crates) {
       const t = ((c.x - p.x) * (aim.x - p.x) + (c.y - p.y) * (aim.y - p.y))
@@ -152,7 +154,10 @@ export function stageShot(name, world) {
   }
   if (name === 'over') {
     world.state.screen = SCREEN_PLAY;
-    // The 'over' pilot stands still and never fires: the lamp is struck down.
+    // Mara plays well for a while — score, salvage, a wave clear — then her lamp hand
+    // falters: she stands still and never fires, so the lamp is struck down on camera
+    // with a real final score and a full ledger behind it.
+    simulate(world, 32, false);
     const steps = Math.round(OVER_LIMIT_SECONDS / STEP);
     for (let i = 0; i < steps; i += 1) {
       world.step(STEP, { axis: { x: 0, y: 0 }, aim: { x: 640, y: 200 }, firing: false, queue: [] });

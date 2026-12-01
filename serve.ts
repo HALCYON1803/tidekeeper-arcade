@@ -18,7 +18,8 @@ const types = {
 };
 
 const server = createServer(async (req, res) => {
-  const path = req.url === '/' || !req.url ? 'index.html' : req.url.split('?')[0].slice(1);
+  const raw = req.url === '/' || !req.url ? 'index.html' : req.url.split('?')[0].slice(1);
+  const path = raw === '' ? 'index.html' : raw;
   const file = join(root, path);
   if (!file.startsWith(root)) {
     res.writeHead(403);

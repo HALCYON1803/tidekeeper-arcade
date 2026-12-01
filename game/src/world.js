@@ -309,7 +309,7 @@ export class World {
     s.shake = 0.5;
     s.flash = 0.35;
     this.burst(LAMP.x, LAMP.y, COLORS.danger, 22, 260);
-    this.addLedger('LAMP STRUCK — FLAME LOST', 0);
+    this.addLedger('LAMP STRUCK!', 0);
     s.popups.push({
       x: LAMP.x, y: LAMP.y - 60,
       text: 'THE LAMP IS STRUCK!', life: 1.4, color: COLORS.danger,
